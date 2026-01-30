@@ -1,0 +1,13 @@
+version: 2
+ethernets:
+  eth0:
+    dhcp4: true
+  eth1:
+    dhcp4: ${dhcp4}
+    addresses:
+      - ${ip_address4}
+    gateway4: ${gateway4}
+    nameservers:
+      addresses:
+        - ${dns1}
+        - ${dns2}

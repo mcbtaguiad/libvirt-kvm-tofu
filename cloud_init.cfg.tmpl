@@ -1,0 +1,56 @@
+#cloud-config
+# Set root password to "password" (change this!)
+chpasswd:
+    list: |
+    root:${root_password}
+    expire: false
+
+# Enable SSH password authentication
+ssh_pwauth: true
+
+users:
+  - name: alpine
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+    shell: /bin/ash
+
+# apt:
+#   preserve_sources_list: false
+#   sources_list: |
+#         Types: deb
+#         URIs: http://mirror.arvancloud.ir/ubuntu
+#         Suites: noble noble-updates noble-backports
+#         Components: main universe restricted multiverse
+#         Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+packages:
+    - openssh-server
+    - qemu-guest-agent
+
+runcmd:
+  - rc-update add qemu-guest-agent default
+  - rc-service qemu-guest-agent start
+  - sed -i 's/#PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
+  - rc-service sshd restart
+#   - [ sed, -i, -e, '/^#PermitRootLogin .*\$/a PermitRootLogin yes', /etc/ssh/sshd_config ]
+#   - systemctl enable qemu-guest-agent
+#   - systemctl start qemu-guest-agent
+#   - systemctl restart sshd
+
+# Install and enable SSH server
+
+
+
+# runcmd:
+#   - systemctl enable qemu-guest-agent
+#   - systemctl start qemu-guest-agent
+
+# Optional: Add SSH public key for key-based auth (more secure)
+ssh_authorized_keys:
+  - ${ssh_public_key}
+# Set timezone
+timezone: UTC
+
+# Final message on console
+final_message: "VM1 is ready! SSH: ssh root@<IP>"
